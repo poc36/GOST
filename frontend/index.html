@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ГОСТ/СНиП — Интеллектуальный поиск</title>
+  <meta name="description" content="Поиск и анализ российских технических стандартов через ИИ.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css?v=2">
+</head>
+<body>
+
+  <!-- ── Header ─────────────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon-wrapper">📖</div>
+        <div class="logo-text">
+          <h1 class="logo-title">Нормативная База</h1>
+          <span class="logo-sub">ИНТЕЛЛЕКТУАЛЬНЫЙ АНАЛИЗ</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="stat-pill">
+          <span class="stat-dot"></span>
+          <span class="stat-label">В индексе:</span>
+          <span id="docCount" class="stat-value">...</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-wrapper">
+    
+    <!-- ── Hero ───────────────────────────────────────────────────────────────── -->
+    <section class="hero">
+      <h2 class="hero-title">Профессиональный поиск <br><span class="highlight-text">технических стандартов</span></h2>
+      <p class="hero-sub">Архитектура знаний: ГОСТ, СНиП, СП, СанПиН</p>
+    </section>
+
+    <!-- ── Search Area ────────────────────────────────────────────────────────── -->
+    <section class="search-form-container">
+      <form id="searchForm" class="search-form">
+        <div class="search-box">
+          <div class="search-icon">🔍</div>
+          <textarea 
+            id="questionInput" 
+            class="search-input" 
+            placeholder="Опишите технический вопрос... например: Требования к освещению производственных помещений"
+            rows="1"
+          ></textarea>
+          <button type="submit" id="searchBtn" class="search-btn">
+            АНАЛИЗИРОВАТЬ
+          </button>
+        </div>
+
+        <div class="search-options">
+          <span class="options-label">Категория:</span>
+          <div class="category-chips">
+            <button type="button" class="chip active" data-cat="">Все</button>
+            <button type="button" class="chip" data-cat="ГОСТ">ГОСТ</button>
+            <button type="button" class="chip" data-cat="СНиП">СНиП</button>
+            <button type="button" class="chip" data-cat="Свод правил">СП</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="examples">
+        <span class="examples-label">Частые запросы:</span>
+        <button class="example-tag" data-q="Минимальная ширина проезжей части по СП 34">🛣️ Ширина дороги</button>
+        <button class="example-tag" data-q="Требования к пожарным выходам в ТЦ">🔥 Пожарная безопасность</button>
+        <button class="example-tag" data-q="Нормы инсоляции жилых комнат">☀️ Инсоляция</button>
+      </div>
+    </section>
+
+    <!-- ── Result Section ─────────────────────────────────────────────────────── -->
+    <section id="resultSection" class="result-section" style="display: none;">
+      <div class="result-card">
+        <div class="result-header">
+          <div class="result-badge">
+            <span class="badge-icon">📜</span>
+            Экспертное заключение ИИ
+          </div>
+          <button id="copyBtn" class="copy-btn">📋 Копировать</button>
+        </div>
+        
+        <div id="resultBody" class="result-body">
+          <!-- Markdown-like formatted result will go here -->
+        </div>
+
+        <div id="sourcesSection" class="sources-section">
+          <!-- Sources list -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Admin Section ──────────────────────────────────────────────────────── -->
+    <section class="admin-section">
+      <div id="adminToggle" class="admin-toggle">
+        <span>УПРАВЛЕНИЕ БАЗОЙ ЗНАНИЙ</span>
+        <span id="toggleArrow" class="toggle-arrow">▼</span>
+      </div>
+      
+      <div id="adminPanel" class="admin-panel" style="display: none;">
+        <div class="admin-grid">
+          <div class="admin-card">
+            <div class="admin-card-icon">🔗</div>
+            <h3>Добавить по URL</h3>
+            <p>Импорт документа напрямую из реестра docs.cntd.ru</p>
+            <div class="input-row">
+              <input type="text" id="urlInput" class="text-input" placeholder="https://docs.cntd.ru/document/...">
+              <button id="addUrlBtn" class="action-btn">Добавить</button>
+            </div>
+            <div id="urlFeedback" class="admin-feedback"></div>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-card-icon">📄</div>
+            <h3>Загрузить файл</h3>
+            <p>Поддержка PDF, DOCX (анализ текста через OCR/Parser)</p>
+            <div id="uploadZone" class="upload-zone">
+              <input type="file" id="fileInput" hidden accept=".pdf,.docx,.doc">
+              <div id="uploadContent">
+                <div class="upload-icon">📂</div>
+                <div>Перетащите файл сюда или нажмите</div>
+                <div class="upload-hint">Вес до 50 МБ</div>
+              </div>
+            </div>
+            <button id="uploadBtn" class="action-btn" style="display: none; width: 100%;">Начать индексацию</button>
+            <div id="progressContainer" class="progress-container" style="display: none;">
+              <div class="progress-header">
+                <span id="progressMessage">В очереди...</span>
+                <span id="progressPercent" class="progress-percent">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="progressBar" class="progress-fill"></div>
+              </div>
+              <div class="progress-footer">
+                <span id="progressCount">0 / 0 чанков</span>
+              </div>
+            </div>
+            <div id="fileFeedback" class="admin-feedback"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>© 2026 Система интеллектуального поиска ГОСТ/СНиП. <br> Разработано на базе <a href="#">Gemini 1.5 Pro</a> и <a href="#">Pinecone</a>.</p>
+    </footer>
+
+  </main>
+
+  <!-- ── Loader ───────────────────────────────────────────────────────────────── -->
+  <div id="loaderOverlay" class="loader-overlay" style="display: none;">
+    <div class="loader-card">
+      <div class="spinner"></div>
+      <div class="loader-text">Анализ документов...</div>
+      <div id="loaderSub" class="loader-sub">Изучение базы знаний ГОСТ</div>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=2"></script>
+</body>
+</html>
